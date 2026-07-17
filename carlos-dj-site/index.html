@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DJ Carlos — Mexico City & Beyond</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0D0D0D;
+      --purple: #8B5CF6;
+      --pink: #EC4899;
+      --white: #F5F5F5;
+      --card-bg: #161616;
+      --muted: #888;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2.5rem;
+      background: rgba(13, 13, 13, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.15);
+    }
+
+    .nav-logo {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.25s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-book-btn {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: var(--white) !important;
+      padding: 0.5rem 1.25rem;
+      border-radius: 99px;
+      transition: opacity 0.25s, transform 0.2s !important;
+    }
+
+    .nav-book-btn::after { display: none !important; }
+    .nav-book-btn:hover { opacity: 0.85; transform: translateY(-1px); color: var(--white) !important; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* ── HERO ── */
+    #home {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* animated gradient blob — promoted to its own GPU layer */
+    #home::before {
+      content: '';
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(
+        from 0deg at 50% 50%,
+        transparent 0deg,
+        rgba(139, 92, 246, 0.18) 60deg,
+        rgba(236, 72, 153, 0.22) 120deg,
+        transparent 180deg,
+        rgba(139, 92, 246, 0.12) 240deg,
+        rgba(236, 72, 153, 0.16) 300deg,
+        transparent 360deg
+      );
+      animation: spin 12s linear infinite;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* radial vignette to keep edges dark */
+    #home::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 50%, transparent 30%, var(--bg) 100%);
+      pointer-events: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #home.hero-paused::before { animation-play-state: paused; }
+    #home.hero-paused .hero-name::after { animation-play-state: paused; }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 1.25rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.2s forwards;
+    }
+
+    .hero-name {
+      font-size: clamp(4rem, 14vw, 10rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: var(--white);
+      /* static shadow — never repainted, zero scroll cost */
+      text-shadow:
+        0 0 10px rgba(139, 92, 246, 0.9),
+        0 0 40px rgba(139, 92, 246, 0.6),
+        0 0 80px rgba(236, 72, 153, 0.4);
+      animation: fadeUp 0.8s 0.35s both;
+      position: relative;
+    }
+
+    /* pulse lives on a composited layer — opacity is GPU-free */
+    .hero-name::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      text-shadow:
+        0 0 20px rgba(236, 72, 153, 0.9),
+        0 0 60px rgba(236, 72, 153, 0.6),
+        0 0 120px rgba(139, 92, 246, 0.4);
+      animation: neonPulse 3s ease-in-out infinite;
+      will-change: opacity;
+      pointer-events: none;
+    }
+
+    @keyframes neonPulse {
+      0%, 100% { opacity: 0; }
+      50%       { opacity: 1; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-tagline {
+      margin-top: 1.5rem;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.55s forwards;
+    }
+
+    .hero-tagline span {
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 600;
+    }
+
+    .hero-cta {
+      margin-top: 2.75rem;
+      display: inline-block;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.72s forwards;
+    }
+
+    .btn-book {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: linear-gradient(135deg, var(--purple) 0%, var(--pink) 100%);
+      color: var(--white);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 1rem 2.5rem;
+      border-radius: 99px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s;
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.55), 0 0 50px rgba(236, 72, 153, 0.3);
+    }
+
+    .btn-book::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--pink) 0%, var(--purple) 100%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .btn-book:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 0 40px rgba(139, 92, 246, 0.8), 0 0 80px rgba(236, 72, 153, 0.5);
+    }
+
+    .btn-book:hover::before { opacity: 1; }
+    .btn-book span { position: relative; z-index: 1; }
+
+    .btn-book svg { position: relative; z-index: 1; width: 18px; height: 18px; }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0.4;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      animation: bounce 2s ease-in-out infinite;
+      z-index: 1;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ── GIGS SECTION ── */
+    #gigs {
+      padding: 5rem 0 6rem;
+      position: relative;
+    }
+
+    .section-header {
+      padding: 0 2.5rem;
+      margin-bottom: 2.5rem;
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--pink);
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* fade edges of scroll container */
+    .gigs-wrapper {
+      position: relative;
+      overflow: hidden; /* clips the scrollbar track below card content */
+    }
+
+    .gigs-wrapper::before,
+    .gigs-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4rem;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .gigs-wrapper::before {
+      left: 0;
+      background: linear-gradient(to right, var(--bg), transparent);
+    }
+
+    .gigs-wrapper::after {
+      right: 0;
+      background: linear-gradient(to left, var(--bg), transparent);
+    }
+
+    .gigs-scroll {
+      display: flex;
+      gap: 1.25rem;
+      /* side padding = half container - half card, so first/last card can center */
+      padding: 0.75rem calc(50% - 130px) calc(1.5rem + 20px);
+      margin-bottom: -20px; /* scrollbar track sits in the extra 20px, clipped by wrapper */
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: calc(50% - 130px);
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .gigs-scroll::-webkit-scrollbar { display: none; }
+
+    /* ── GIGS SCROLL ARROWS ── */
+    .gigs-arrow {
+      position: absolute;
+      top: 50%; transform: translateY(-50%);
+      z-index: 3;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: rgba(20,20,20,.92);
+      border: 1px solid rgba(139,92,246,.4);
+      color: var(--white);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(139,92,246,.3), 0 4px 14px rgba(0,0,0,.55);
+      transition: background .22s, box-shadow .22s, opacity .25s, transform .22s;
+    }
+    .gigs-arrow:hover {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      box-shadow: 0 0 32px rgba(139,92,246,.65), 0 4px 18px rgba(0,0,0,.6);
+      transform: translateY(-50%) scale(1.1);
+    }
+    .gigs-arrow svg { width: 20px; height: 20px; }
+    .gigs-arrow-prev { left:  1rem; }
+    .gigs-arrow-next { right: 1rem; }
+    .gigs-arrow.hidden { opacity: 0; pointer-events: none; }
+
+    .gig-card {
+      flex: 0 0 260px;
+      scroll-snap-align: center;
+      background: var(--card-bg);
+      border: 1px solid rgba(139, 92, 246, 0.12);
+      border-radius: 16px;
+      padding: 1.75rem 1.5rem;
+      transition: transform 0.2s cubic-bezier(.25,1,.5,1),
+                  opacity 0.2s ease,
+                  border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+      overflow: hidden;
+      /* default: dimmed + scaled down (non-active state) */
+      opacity: 0.52;
+      transform: scale(0.86);
+    }
+
+    .gig-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    /* Active (centered) card */
+    .gig-card.active {
+      opacity: 1;
+      transform: scale(1);
+      border-color: rgba(139, 92, 246, 0.38);
+      box-shadow: 0 0 40px rgba(139, 92, 246, 0.18), 0 8px 28px rgba(0,0,0,0.45);
+    }
+
+    .gig-card.active:hover,
+    .gig-card.active.touching {
+      transform: scale(1.03) translateY(-6px);
+      border-color: rgba(236, 72, 153, 0.55);
+      box-shadow:
+        0 0 28px rgba(236, 72, 153, 0.45),
+        0 0 64px rgba(139, 92, 246, 0.22),
+        0 22px 48px rgba(0, 0, 0, 0.62);
+    }
+
+    .gig-card.active:hover::before,
+    .gig-card.active.touching::before { opacity: 1; }
+
+    .gig-type {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 99px;
+      margin-bottom: 1.25rem;
+    }
+
+    .type-festival  { background: rgba(139,92,246,0.18); color: #a78bfa; }
+    .type-club      { background: rgba(236,72,153,0.18); color: #f472b6; }
+    .type-private   { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .type-open-air  { background: rgba(52,211,153,0.15); color: #34d399; }
+    .type-residency { background: rgba(96,165,250,0.15); color: #60a5fa; }
+
+    .gig-date {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.25rem;
+    }
+
+    .gig-month-year {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .gig-venue {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.35rem;
+      line-height: 1.3;
+    }
+
+    .gig-location {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .gig-location svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      padding: 2.5rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(139,92,246,.55), rgba(236,72,153,.55));
+    }
+
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .footer-logo {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .footer-email {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-email:hover { color: var(--pink); }
+
+    .footer-copy {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .footer-socials a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .footer-socials a:hover {
+      color: var(--white);
+      border-color: var(--purple);
+      box-shadow: 0 0 12px rgba(139,92,246,0.4);
+    }
+
+    .footer-socials svg { width: 16px; height: 16px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.25rem; }
+
+      .nav-links {
+        display: none;
+        position: fixed;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: rgba(13,13,13,0.97);
+        flex-direction: column;
+        align-items: center;
+        padding: 2rem 0;
+        gap: 1.75rem;
+        border-bottom: 1px solid rgba(139,92,246,0.15);
+      }
+
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+
+      .section-header { padding: 0 1.25rem; flex-direction: column; gap: 0.25rem; }
+      footer { padding: 2rem 1.25rem; flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ── MIX CARDS ── */
+    .mix-card {
+      display: block;
+      text-decoration: none;
+      color: var(--white);
+      background: var(--card-bg);
+      border: 1px solid rgba(139,92,246,0.12);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform 0.28s, border-color 0.28s, box-shadow 0.28s;
+      cursor: pointer;
+    }
+    .mix-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(139,92,246,0.45);
+      box-shadow: 0 16px 48px rgba(139,92,246,0.18), 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .mix-thumb {
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .mix-play-ring {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.45);
+      border: 2px solid rgba(255,255,255,0.25);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.6);
+      transition: background 0.22s, border-color 0.22s, color 0.22s, transform 0.22s;
+    }
+    .mix-card:hover .mix-play-ring {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      border-color: transparent;
+      color: #fff;
+      transform: scale(1.12);
+    }
+    .mix-info { padding: 1.25rem; }
+    .mix-genre {
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .mix-title {
+      font-weight: 700; font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+    .mix-meta { font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+<script src="loader.js"></script>
+<script src="animations.js"></script>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">DJ Carlos</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="mixes.html">Mixes</a></li>
+      <li><a href="booking.html" class="nav-book-btn">Book</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section id="home">
+    <div class="hero-content">
+      <p class="hero-eyebrow">&#9654; Now Playing · Live Sets Available</p>
+      <h1 class="hero-name" data-text="DJ Carlos">DJ Carlos</h1>
+      <p class="hero-tagline">
+        Bringing the Beat to <span>Mexico City</span> &amp; Beyond.
+      </p>
+      <div class="hero-cta">
+        <a href="booking.html" class="btn-book">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>Book Now</span>
+        </a>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+      Scroll
+    </div>
+  </section>
+
+  <!-- UPCOMING GIGS -->
+  <section id="gigs">
+    <div class="section-header">
+      <span class="section-label">Upcoming</span>
+      <h2 class="section-title">Gigs &amp; Events</h2>
+    </div>
+    <div class="gigs-wrapper">
+      <button class="gigs-arrow gigs-arrow-prev hidden" id="gigsPrev" aria-label="Previous gigs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <button class="gigs-arrow gigs-arrow-next" id="gigsNext" aria-label="Next gigs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+      <div class="gigs-scroll" id="gigsScroll">
+
+        <div class="gig-card">
+          <span class="gig-type type-festival">Festival</span>
+          <div class="gig-date">21</div>
+          <div class="gig-month-year">Jun 2026</div>
+          <div class="gig-venue">Ceremonia Festival</div>
+          <div class="gig-location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Foro Pegaso, CDMX
+          </div>
+        </div>
+
+        <div class="gig-card">
+          <span class="gig-type type-club">Club Night</span>
+          <div class="gig-date">28</div>
+          <div class="gig-month-year">Jun 2026</div>
+          <div class="gig-venue">Club Treinta y Tres</div>
+          <div class="gig-location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Roma Norte, CDMX
+          </div>
+        </div>
+
+        <div class="gig-card">
+          <span class="gig-type type-open-air">Open Air</span>
+          <div class="gig-date">05</div>
+          <div class="gig-month-year">Jul 2026</div>
+          <div class="gig-venue">Sunset Rooftop Sessions</div>
+          <div class="gig-location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Polanco, CDMX
+          </div>
+        </div>
+
+        <div class="gig-card">
+          <span class="gig-type type-private">Private</span>
+          <div class="gig-date">12</div>
+          <div class="gig-month-year">Jul 2026</div>
+          <div class="gig-venue">Mondrian Hotel</div>
+          <div class="gig-location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Guadalajara, MX
+          </div>
+        </div>
+
+        <div class="gig-card">
+          <span class="gig-type type-residency">Residency</span>
+          <div class="gig-date">19</div>
+          <div class="gig-month-year">Jul 2026</div>
+          <div class="gig-venue">Ageha Nightclub</div>
+          <div class="gig-location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Tokyo, JP
+          </div>
+        </div>
+
+        <div class="gig-card">
+          <span class="gig-type type-club">Club Night</span>
+          <div class="gig-date">02</div>
+          <div class="gig-month-year">Aug 2026</div>
+          <div class="gig-venue">Fabrik Madrid</div>
+          <div class="gig-location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Madrid, ES
+          </div>
+        </div>
+
+        <div class="gig-card">
+          <span class="gig-type type-festival">Festival</span>
+          <div class="gig-date">16</div>
+          <div class="gig-month-year">Aug 2026</div>
+          <div class="gig-venue">BPM Festival</div>
+          <div class="gig-location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Tulum, MX
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK SECTION -->
+  <section id="book" style="padding: 5rem 2.5rem; text-align: center; position: relative;">
+    <div style="max-width: 560px; margin: 0 auto;">
+      <p class="section-label" style="display: block; margin-bottom: 0.75rem;">Bookings</p>
+      <h2 style="font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; margin-bottom: 1rem; letter-spacing: -0.02em;">
+        Ready to make<br/>
+        <span style="background: linear-gradient(90deg, var(--purple), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">noise together?</span>
+      </h2>
+      <p style="color: var(--muted); font-size: 1rem; line-height: 1.7; margin-bottom: 2.5rem;">
+        From intimate club sets to massive festival stages — DJ Carlos delivers unforgettable experiences. Reach out to discuss availability and rates.
+      </p>
+      <a href="booking.html" class="btn-book" style="font-size: 0.95rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Send a Booking Request</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- MIXES -->
+  <section id="mixes" style="padding: 5rem 2.5rem; border-top: 1px solid rgba(255,255,255,0.06);">
+    <div class="section-header" style="padding: 0; margin-bottom: 2rem;">
+      <span class="section-label">Latest</span>
+      <h2 class="section-title">Mixes</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; max-width: 1100px;">
+
+      <a href="mixes.html?track=0" class="mix-card">
+        <div class="mix-thumb" style="background: linear-gradient(135deg, rgba(139,92,246,0.35), rgba(236,72,153,0.35));">
+          <div class="mix-play-ring">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+        </div>
+        <div class="mix-info">
+          <p class="mix-genre" style="color: var(--purple);">Techno · 90 min</p>
+          <p class="mix-title">Midnight Electric Vol. 4</p>
+          <p class="mix-meta">June 2026 · Ceremonia Festival</p>
+        </div>
+      </a>
+
+      <a href="mixes.html?track=1" class="mix-card">
+        <div class="mix-thumb" style="background: linear-gradient(135deg, rgba(236,72,153,0.35), rgba(139,92,246,0.35));">
+          <div class="mix-play-ring">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+        </div>
+        <div class="mix-info">
+          <p class="mix-genre" style="color: var(--pink);">House · 120 min</p>
+          <p class="mix-title">Deep Dive CDMX</p>
+          <p class="mix-meta">May 2026 · Treinta y Tres</p>
+        </div>
+      </a>
+
+      <a href="mixes.html?track=2" class="mix-card">
+        <div class="mix-thumb" style="background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(96,165,250,0.3));">
+          <div class="mix-play-ring">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </div>
+        </div>
+        <div class="mix-info">
+          <p class="mix-genre" style="color: #60a5fa;">Afro · 75 min</p>
+          <p class="mix-title">Sunrise Sessions Tulum</p>
+          <p class="mix-meta">Apr 2026 · BPM Festival</p>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">
+      <div class="footer-logo">DJ Carlos</div>
+      <a href="mailto:contact@djcarlos.mx" class="footer-email">contact@djcarlos.mx</a>
+    </div>
+    <p class="footer-copy">&copy; 2026 DJ Carlos. Mexico City &amp; Beyond.</p>
+    <div class="footer-socials">
+      <a href="#" aria-label="SoundCloud">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M1.175 12.225c-.015.128-.023.258-.023.39 0 1.77 1.42 3.2 3.17 3.2h12.518c1.54 0 2.79-1.27 2.79-2.83 0-1.47-1.11-2.67-2.55-2.81-.14-2.62-2.27-4.71-4.9-4.71-1.4 0-2.67.56-3.6 1.47-.4-.18-.83-.27-1.28-.27-1.77 0-3.2 1.43-3.2 3.2 0 .1.01.2.02.3C2.5 9.97 1.17 10.98 1.17 12.225z"/>
+        </svg>
+      </a>
+      <a href="#" aria-label="Spotify">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.434-5.305-1.76-8.786-.963-.335.077-.67-.133-.746-.469-.077-.336.132-.67.469-.746 3.809-.87 7.077-.496 9.713 1.115.293.18.386.563.207.856zm1.22-2.716c-.226.367-.706.482-1.072.257-2.687-1.652-6.785-2.131-9.965-1.166-.413.127-.848-.106-.973-.517-.125-.413.108-.848.518-.973 3.632-1.102 8.147-.568 11.234 1.328.366.226.48.707.256 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.493.15-1.016-.13-1.166-.624-.149-.495.13-1.016.625-1.166 3.532-1.073 9.404-.866 13.115 1.338.445.264.59.838.327 1.284-.264.445-.838.59-1.284.326z"/>
+        </svg>
+      </a>
+      <a href="#" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+        </svg>
+      </a>
+      <a href="#" aria-label="YouTube">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // Hamburger toggle
+    const hamburger = document.getElementById('hamburger');
+    const navLinks  = document.getElementById('navLinks');
+    hamburger.addEventListener('click', () => {
+      navLinks.classList.toggle('open');
+    });
+
+    // Close mobile menu on link click
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => navLinks.classList.remove('open'));
+    });
+
+    // ── GIGS CAROUSEL ──
+    const gigsScroll = document.getElementById('gigsScroll');
+    const gigsPrev   = document.getElementById('gigsPrev');
+    const gigsNext   = document.getElementById('gigsNext');
+    const gigCards   = Array.from(document.querySelectorAll('.gig-card'));
+    let   activeIdx  = 0;
+    let   animFrame;
+
+    function syncArrowVis() {
+      gigsPrev.classList.toggle('hidden', activeIdx === 0);
+      gigsNext.classList.toggle('hidden', activeIdx === gigCards.length - 1);
+    }
+
+    function setActiveCard(idx) {
+      activeIdx = Math.max(0, Math.min(idx, gigCards.length - 1));
+      gigCards.forEach((c, i) => c.classList.toggle('active', i === activeIdx));
+      syncArrowVis();
+    }
+
+    // Fast custom scroll — cancels any in-progress animation so rapid clicks
+    // always start from the current scroll position rather than queuing up.
+    function scrollToCard(idx) {
+      setActiveCard(idx);                       // instant visual update
+
+      const target = gigCards[activeIdx];
+      const cRect  = gigsScroll.getBoundingClientRect();
+      const tRect  = target.getBoundingClientRect();
+      const dest   = gigsScroll.scrollLeft + (tRect.left + tRect.width / 2) - (cRect.left + cRect.width / 2);
+
+      cancelAnimationFrame(animFrame);
+      const start     = gigsScroll.scrollLeft;
+      const delta     = dest - start;
+      const duration  = 180;                    // ms — fast but not jarring
+      const t0        = performance.now();
+
+      function step(now) {
+        const p = Math.min((now - t0) / duration, 1);
+        const e = 1 - Math.pow(1 - p, 3);      // ease-out cubic
+        gigsScroll.scrollLeft = start + delta * e;
+        if (p < 1) animFrame = requestAnimationFrame(step);
+      }
+      animFrame = requestAnimationFrame(step);
+    }
+
+    gigsPrev.addEventListener('click', () => scrollToCard(activeIdx - 1));
+    gigsNext.addEventListener('click', () => scrollToCard(activeIdx + 1));
+
+    // For touch / trackpad swipes: detect settled card after free scroll
+    let swipeDebounce;
+    gigsScroll.addEventListener('scroll', () => {
+      if (animFrame) return;                    // ignore our own programmatic scroll
+      clearTimeout(swipeDebounce);
+      swipeDebounce = setTimeout(() => {
+        const cx = gigsScroll.getBoundingClientRect().left + gigsScroll.clientWidth / 2;
+        let minD = Infinity, idx = 0;
+        gigCards.forEach((c, i) => {
+          const r = c.getBoundingClientRect();
+          const d = Math.abs(r.left + r.width / 2 - cx);
+          if (d < minD) { minD = d; idx = i; }
+        });
+        setActiveCard(idx);
+      }, 60);
+    }, { passive: true });
+
+    setActiveCard(0);
+
+    // Touch feedback — adds .touching while a finger is down so mobile gets
+    // the same scale/glow effect that :hover provides on desktop.
+    gigCards.forEach(card => {
+      card.addEventListener('touchstart',  () => card.classList.add('touching'),    { passive: true });
+      card.addEventListener('touchend',    () => card.classList.remove('touching'));
+      card.addEventListener('touchcancel', () => card.classList.remove('touching'));
+    });
+
+    // Pause hero animations when scrolled out of view — saves GPU while
+    // browsing gigs/mixes sections below.
+    const heroEl = document.getElementById('home');
+    const heroObserver = new IntersectionObserver(([entry]) => {
+      heroEl.style.animationPlayState = entry.isIntersecting ? 'running' : 'paused';
+      const before = heroEl.querySelector ? null : null; // targets ::before via CSS class
+      heroEl.classList.toggle('hero-paused', !entry.isIntersecting);
+    }, { threshold: 0 });
+    heroObserver.observe(heroEl);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book DJ Carlos — Mexico City & Beyond</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0D0D0D;
+      --purple:     #8B5CF6;
+      --pink:       #EC4899;
+      --white:      #F5F5F5;
+      --card-bg:    #161616;
+      --input-bg:   #0f0f0f;
+      --muted:      #888;
+      --border:     rgba(139,92,246,0.18);
+      --border-focus: rgba(139,92,246,0.6);
+      --err:        #f87171;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2.5rem;
+      background: rgba(13,13,13,0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(139,92,246,0.15);
+    }
+
+    .nav-logo {
+      font-size: 1.2rem; font-weight: 800;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: .9rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      transition: color .25s; position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute;
+      bottom: -4px; left: 0; width: 0; height: 2px;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      transition: width .3s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: var(--white) !important;
+      padding: .45rem 1.2rem; border-radius: 99px;
+    }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover { opacity: .85; }
+
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--white); border-radius: 2px;
+    }
+
+    /* ── AMBIENT ── */
+    .ambient {
+      position: fixed; pointer-events: none; z-index: 0;
+      top: -20vh; left: 50%; transform: translateX(-50%);
+      width: 860px; height: 480px;
+      background: radial-gradient(ellipse,
+        rgba(139,92,246,.09) 0%,
+        rgba(236,72,153,.06) 55%,
+        transparent 70%);
+    }
+
+    /* ── PAGE ── */
+    main {
+      position: relative; z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 8rem 1.5rem 6rem;
+    }
+
+    /* ── HEADER ── */
+    .page-eyebrow {
+      display: block;
+      font-size: .7rem; font-weight: 700;
+      letter-spacing: .35em; text-transform: uppercase;
+      color: var(--pink); margin-bottom: .7rem;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 900; letter-spacing: -.025em; line-height: 1.05;
+      margin-bottom: .9rem;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-sub {
+      font-size: .975rem; color: var(--muted); line-height: 1.65;
+      max-width: 480px; margin-bottom: 3rem;
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: 0 0 100px rgba(139,92,246,.05);
+    }
+
+    /* section dividers */
+    .section-label {
+      font-size: .68rem; font-weight: 700;
+      letter-spacing: .28em; text-transform: uppercase;
+      color: var(--purple);
+      display: flex; align-items: center; gap: .75rem;
+      margin: 2.25rem 0 1.25rem;
+    }
+    .section-label:first-child { margin-top: 0; }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(139,92,246,.3), transparent);
+    }
+
+    /* grid rows */
+    .row   { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+    .row.full { grid-template-columns: 1fr; }
+
+    /* field */
+    .field { display: flex; flex-direction: column; gap: .4rem; }
+
+    label {
+      font-size: .73rem; font-weight: 600;
+      letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    }
+
+    .req { color: var(--pink); margin-left: .15rem; }
+
+    /* inputs */
+    .input-wrap { position: relative; }
+
+    .input-wrap .icon {
+      position: absolute; left: .9rem; top: 50%;
+      transform: translateY(-50%);
+      width: 15px; height: 15px; color: #555;
+      pointer-events: none; flex-shrink: 0;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 48px; /* WCAG tap-target minimum */
+      background: var(--input-bg);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 11px;
+      color: var(--white);
+      font-family: inherit; font-size: .93rem;
+      padding: .8rem 1rem;
+      outline: none;
+      transition: border-color .22s, box-shadow .22s;
+      appearance: none; -webkit-appearance: none;
+    }
+
+    .input-wrap input,
+    .input-wrap select { padding-left: 2.4rem; }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) opacity(.35); cursor: pointer;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right .9rem center;
+      padding-right: 2.25rem;
+      cursor: pointer;
+    }
+
+    select option { background: #1a1a1a; }
+
+    textarea {
+      resize: vertical; min-height: 120px; line-height: 1.6;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(139,92,246,.13), 0 0 18px rgba(139,92,246,.08);
+    }
+
+    input:hover:not(:focus), select:hover:not(:focus), textarea:hover:not(:focus) {
+      border-color: rgba(139,92,246,.35);
+    }
+
+    ::placeholder { color: rgba(255,255,255,.18); }
+
+    /* error */
+    .err-msg {
+      font-size: .7rem; color: var(--err);
+      font-weight: 600; display: none; margin-top: .2rem;
+    }
+    .field.invalid input,
+    .field.invalid select,
+    .field.invalid textarea {
+      border-color: var(--err);
+      box-shadow: 0 0 0 3px rgba(248,113,113,.1);
+    }
+    .field.invalid .err-msg { display: block; }
+
+    /* submit row */
+    .submit-row {
+      margin-top: 2.25rem;
+      display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+    }
+
+    .btn-submit {
+      display: inline-flex; align-items: center; gap: .55rem;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: var(--white); font-family: inherit;
+      font-size: .95rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: .95rem 2.25rem; border-radius: 99px; border: none;
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: transform .22s, box-shadow .22s;
+      box-shadow: 0 0 24px rgba(139,92,246,.45), 0 0 50px rgba(236,72,153,.2);
+    }
+    .btn-submit::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      opacity: 0; transition: opacity .3s;
+    }
+    .btn-submit:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 0 40px rgba(139,92,246,.7), 0 0 80px rgba(236,72,153,.4);
+    }
+    .btn-submit:hover::before { opacity: 1; }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+    .btn-submit > * { position: relative; z-index: 1; }
+
+    .btn-icon { width: 17px; height: 17px; }
+
+    .spinner {
+      display: none; width: 17px; height: 17px;
+      border: 2px solid rgba(255,255,255,.3);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .65s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .submit-note {
+      font-size: .76rem; color: var(--muted); line-height: 1.55;
+    }
+    .submit-note a { color: var(--purple); text-decoration: none; }
+    .submit-note a:hover { text-decoration: underline; }
+
+    /* ── CONFIRMATION MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(139,92,246,.3);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 80px rgba(139,92,246,.22), 0 25px 60px rgba(0,0,0,.65);
+      animation: modalIn .38s cubic-bezier(.25,1,.5,1) both;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(.9) translateY(20px); }
+      to   { opacity: 1; transform: scale(1)  translateY(0);    }
+    }
+
+    .modal-check-ring {
+      width: 80px; height: 80px; border-radius: 50%;
+      margin: 0 auto 1.75rem;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 40px rgba(139,92,246,.55), 0 0 80px rgba(236,72,153,.25);
+      animation: pop .5s .12s cubic-bezier(.175,.885,.32,1.275) both;
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(.4); }
+      to   { opacity: 1; transform: scale(1);  }
+    }
+    .modal-check-ring svg { width: 38px; height: 38px; color: #fff; }
+
+    .modal-title {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 900; letter-spacing: -.02em; margin-bottom: .75rem;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .modal-body {
+      color: var(--muted); font-size: .975rem; line-height: 1.7;
+      max-width: 340px; margin: 0 auto 2rem;
+    }
+
+    .modal-close-btn {
+      position: relative; overflow: hidden;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff; border: none; cursor: pointer;
+      font-size: .88rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      padding: .85rem 2.75rem; border-radius: 99px;
+      box-shadow: 0 0 24px rgba(139,92,246,.4);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .modal-close-btn::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      opacity: 0; transition: opacity .3s;
+    }
+    .modal-close-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 40px rgba(139,92,246,.65);
+    }
+    .modal-close-btn:hover::before { opacity: 1; }
+    .modal-close-btn span { position: relative; z-index: 1; }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      padding: 2.5rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(139,92,246,.55), rgba(236,72,153,.55));
+    }
+    .footer-left { display: flex; flex-direction: column; gap: 0.3rem; }
+    .footer-logo {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-email {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-email:hover { color: var(--pink); }
+    .footer-copy { font-size: 0.78rem; color: var(--muted); }
+    .footer-socials { display: flex; gap: 1rem; }
+    .footer-socials a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .footer-socials a:hover {
+      color: var(--white);
+      border-color: var(--purple);
+      box-shadow: 0 0 12px rgba(139,92,246,0.4);
+    }
+    .footer-socials svg { width: 16px; height: 16px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.25rem; }
+      .nav-links {
+        display: none; position: fixed;
+        top: 64px; left: 0; right: 0;
+        background: rgba(13,13,13,.97);
+        flex-direction: column; align-items: center;
+        padding: 2rem 0; gap: 1.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+      main { padding: 6rem 1.25rem 3rem; }
+      .form-card { padding: 1.5rem; }
+      .row { grid-template-columns: 1fr; }
+      .submit-row { flex-direction: column; align-items: stretch; }
+      .btn-submit { justify-content: center; }
+
+      /* 16px minimum prevents iOS Safari from auto-zooming on input focus */
+      input[type="text"],
+      input[type="email"],
+      input[type="date"],
+      select,
+      textarea { font-size: 1rem; }
+      footer { padding: 2rem 1.25rem; flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<script src="loader.js"></script>
+<script src="animations.js"></script>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">DJ Carlos</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="mixes.html">Mixes</a></li>
+    <li><a href="booking.html" class="nav-cta">Book</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="ambient" aria-hidden="true"></div>
+
+<main>
+  <!-- HEADER -->
+  <span class="page-eyebrow">&#9654; Taking Requests</span>
+  <h1>Book <span>DJ Carlos</span></h1>
+  <p class="page-sub">
+    Fill in the details below and Carlos will respond within 24&nbsp;hours
+    to confirm availability and talk through your event.
+  </p>
+
+  <!-- FORM -->
+  <div class="form-card" id="formCard">
+    <form id="bookForm" action="https://formspree.io/f/xbdeykaj" method="POST" novalidate>
+
+      <p class="section-label">Contact</p>
+
+      <div class="row">
+        <div class="field" id="f-name">
+          <label for="name">Full Name <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input type="text" id="name" name="name" placeholder="Maria Garcia" autocomplete="name" />
+          </div>
+          <span class="err-msg">Please enter your name.</span>
+        </div>
+
+        <div class="field" id="f-email">
+          <label for="email">Email Address <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="email" id="email" name="email" placeholder="maria@example.com" autocomplete="email" />
+          </div>
+          <span class="err-msg">Please enter a valid email.</span>
+        </div>
+      </div>
+
+      <p class="section-label">Event Details</p>
+
+      <div class="row">
+        <div class="field" id="f-date">
+          <label for="event-date">Event Date <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <input type="date" id="event-date" name="event_date" />
+          </div>
+          <span class="err-msg">Please pick a date.</span>
+        </div>
+
+        <div class="field" id="f-type">
+          <label for="event-type">Event Type <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <select id="event-type" name="event_type">
+              <option value="" disabled selected>Select type…</option>
+              <option>Wedding</option>
+              <option>Corporate</option>
+              <option>Club Night</option>
+              <option>Private Party</option>
+            </select>
+          </div>
+          <span class="err-msg">Please choose an event type.</span>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field" id="f-venue">
+          <label for="venue">Venue Name <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <input type="text" id="venue" name="venue_name" placeholder="Club Treinta y Tres, CDMX" />
+          </div>
+          <span class="err-msg">Please enter the venue.</span>
+        </div>
+
+        <div class="field" id="f-budget">
+          <label for="budget">Budget Range <span class="req">*</span></label>
+          <div class="input-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <select id="budget" name="budget_range">
+              <option value="" disabled selected>Select range…</option>
+              <option>Under $500</option>
+              <option>$500–$1,000</option>
+              <option>$1,000–$2,500</option>
+              <option>$2,500+</option>
+            </select>
+          </div>
+          <span class="err-msg">Please select a budget range.</span>
+        </div>
+      </div>
+
+      <p class="section-label">Additional Details</p>
+
+      <div class="row full">
+        <div class="field">
+          <label for="details">Tell Carlos about your event</label>
+          <textarea id="details" name="additional_details"
+            placeholder="Guest count, music preferences, start/end times, special requests…"></textarea>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <svg class="btn-icon" id="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+          <div class="spinner" id="btnSpinner"></div>
+          <span id="btnLabel">Send Request</span>
+        </button>
+        <p class="submit-note">
+          Carlos responds within 24&nbsp;h.<br>
+          Powered by <a href="https://formspree.io" target="_blank" rel="noopener">Formspree</a>.
+        </p>
+      </div>
+
+    </form>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">
+    <div class="footer-logo">DJ Carlos</div>
+    <a href="mailto:contact@djcarlos.mx" class="footer-email">contact@djcarlos.mx</a>
+  </div>
+  <p class="footer-copy">&copy; 2026 DJ Carlos. Mexico City &amp; Beyond.</p>
+  <div class="footer-socials">
+    <a href="#" aria-label="SoundCloud">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M1.175 12.225c-.015.128-.023.258-.023.39 0 1.77 1.42 3.2 3.17 3.2h12.518c1.54 0 2.79-1.27 2.79-2.83 0-1.47-1.11-2.67-2.55-2.81-.14-2.62-2.27-4.71-4.9-4.71-1.4 0-2.67.56-3.6 1.47-.4-.18-.83-.27-1.28-.27-1.77 0-3.2 1.43-3.2 3.2 0 .1.01.2.02.3C2.5 9.97 1.17 10.98 1.17 12.225z"/>
+      </svg>
+    </a>
+    <a href="#" aria-label="Spotify">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424c-.18.295-.563.387-.857.207-2.35-1.434-5.305-1.76-8.786-.963-.335.077-.67-.133-.746-.469-.077-.336.132-.67.469-.746 3.809-.87 7.077-.496 9.713 1.115.293.18.386.563.207.856zm1.22-2.716c-.226.367-.706.482-1.072.257-2.687-1.652-6.785-2.131-9.965-1.166-.413.127-.848-.106-.973-.517-.125-.413.108-.848.518-.973 3.632-1.102 8.147-.568 11.234 1.328.366.226.48.707.256 1.072zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71c-.493.15-1.016-.13-1.166-.624-.149-.495.13-1.016.625-1.166 3.532-1.073 9.404-.866 13.115 1.338.445.264.59.838.327 1.284-.264.445-.838.59-1.284.326z"/>
+      </svg>
+    </a>
+    <a href="#" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+      </svg>
+    </a>
+    <a href="#" aria-label="YouTube">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+      </svg>
+    </a>
+  </div>
+</footer>
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-check-ring">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+    <h2 class="modal-title" id="modalTitle">Booking Request Sent!</h2>
+    <p class="modal-body">Carlos will review your request and get back to you within 24&nbsp;hours.</p>
+    <button class="modal-close-btn" id="modalCloseBtn"><span>Close</span></button>
+  </div>
+</div>
+
+<script>
+  // ── NAV ──
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => navLinks.classList.remove('open'))
+  );
+
+  // ── DATE MIN ──
+  document.getElementById('event-date').min = new Date().toISOString().split('T')[0];
+
+  // ── VALIDATION RULES ──
+  const validators = {
+    'f-name':   () => document.getElementById('name').value.trim().length >= 2,
+    'f-email':  () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('email').value.trim()),
+    'f-date':   () => !!document.getElementById('event-date').value,
+    'f-type':   () => !!document.getElementById('event-type').value,
+    'f-venue':  () => document.getElementById('venue').value.trim().length >= 2,
+    'f-budget': () => !!document.getElementById('budget').value,
+  };
+
+  function checkField(id) {
+    const el  = document.getElementById(id);
+    const ok  = validators[id]();
+    el.classList.toggle('invalid', !ok);
+    return ok;
+  }
+
+  // live re-check once an error is shown
+  Object.keys(validators).forEach(id => {
+    const wrap   = document.getElementById(id);
+    const inputs = wrap.querySelectorAll('input,select,textarea');
+    inputs.forEach(inp => {
+      inp.addEventListener('blur', () => checkField(id));
+      inp.addEventListener('input', () => {
+        if (wrap.classList.contains('invalid')) checkField(id);
+      });
+    });
+  });
+
+  // ── SUBMIT ──
+  const form      = document.getElementById('bookForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnLabel  = document.getElementById('btnLabel');
+  const btnIcon   = document.getElementById('btnIcon');
+  const spinner   = document.getElementById('btnSpinner');
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const allValid = Object.keys(validators)
+      .map(id => checkField(id))
+      .every(Boolean);
+
+    if (!allValid) {
+      document.querySelector('.field.invalid input, .field.invalid select')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // loading state
+    submitBtn.disabled = true;
+    btnIcon.style.display    = 'none';
+    spinner.style.display    = 'block';
+    btnLabel.textContent     = 'Sending…';
+
+    try {
+      const res = await fetch(form.action, {
+        method:  'POST',
+        body:    new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+
+      if (!res.ok) throw new Error();
+
+      // show confirmation modal
+      document.getElementById('confirmModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      // re-enable button (form stays in DOM but is behind the overlay)
+      submitBtn.disabled       = false;
+      btnIcon.style.display    = 'block';
+      spinner.style.display    = 'none';
+      btnLabel.textContent     = 'Send Request';
+
+    } catch {
+      btnLabel.textContent     = 'Failed — Try Again';
+      btnIcon.style.display    = 'block';
+      spinner.style.display    = 'none';
+      submitBtn.disabled       = false;
+    }
+  });
+
+  // ── MODAL CLOSE ──
+  // Both the Close button and clicking the dimmed backdrop reload the page
+  // so the visitor can submit another request with a fresh form.
+  const confirmModal = document.getElementById('confirmModal');
+  document.getElementById('modalCloseBtn').addEventListener('click', () => location.reload());
+  confirmModal.addEventListener('click', e => {
+    if (e.target === confirmModal) location.reload();
+  });
+</script>
+</body>
+</html>
